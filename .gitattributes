@@ -1,0 +1,10 @@
+# Preserve XML, logs, patches and submission files as recorded.
+* -text
+*.docx binary
+*.png binary
+*.zip binary
+*.pdf binary
+*.sh diff=bash
+*.py diff=python
+*.cpp diff=cpp
+*.md diff=markdown

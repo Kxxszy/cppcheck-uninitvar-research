@@ -1,0 +1,10 @@
+Case                     ID                Level     Base      Patched
+01_direct.cpp            uninitvar         error     3         3
+02_initialized.cpp       -                 -         -         -
+03_partial.cpp           uninitvar         warning   3 -> 6    2 -> 3 -> 6
+04_complete.cpp          -                 -         -         -
+extra/reverse.cpp        uninitvar         warning   3 -> 6    2 -> 3 -> 6
+extra/same_name.cpp      uninitvar         warning   5 -> 7    4 -> 5 -> 7
+extra/early_return.cpp   -                 -         -         -
+extra/nested.cpp         legacyUninitvar   error     9         9
+PASS  8/8 cases | 5 diagnostics per build | 3 extra declaration notes

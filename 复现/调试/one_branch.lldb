@@ -1,0 +1,18 @@
+settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+settings set stop-line-count-before 0
+settings set stop-line-count-after 0
+breakpoint set -f valueflow.cpp -l 6161 --one-shot true -c 'tok->mImpl->mLineNumber == 13'
+run
+frame variable uninitValue.valueType uninitValue.valueKind
+breakpoint set -f forwardanalyzer.cpp -l 793 --one-shot true -c 'condTok->mImpl->mLineNumber == 14'
+continue
+frame variable thenBranch elseBranch
+bt 12
+breakpoint set -f checkuninitvar.cpp -l 1691 --one-shot true -c 'tok->mImpl->mLineNumber == 17'
+continue
+frame variable usage
+breakpoint set -f checkuninitvar.cpp -l 1589 --one-shot true -c 'tok->mImpl->mLineNumber == 17'
+continue
+frame variable v.valueType v.valueKind v.errorPath severity
+bt 3
+continue

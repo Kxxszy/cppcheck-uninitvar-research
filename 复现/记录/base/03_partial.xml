@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.18.0"/>
+    <errors>
+        <error id="uninitvar" severity="warning" msg="Uninitialized variable: x" verbose="Uninitialized variable: x" cwe="457" file0="cases/03_partial.cpp">
+            <location file="cases/03_partial.cpp" line="6" column="12"/>
+            <location file="cases/03_partial.cpp" line="3" column="9" info="Assuming condition is false"/>
+            <symbol>x</symbol>
+        </error>
+    </errors>
+</results>

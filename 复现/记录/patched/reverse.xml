@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.18.0"/>
+    <errors>
+        <error id="uninitvar" severity="warning" msg="Uninitialized variable: x" verbose="Uninitialized variable: x" cwe="457" file0="cases/extra/reverse.cpp">
+            <location file="cases/extra/reverse.cpp" line="6" column="12"/>
+            <location file="cases/extra/reverse.cpp" line="3" column="9" info="Assuming condition is false"/>
+            <location file="cases/extra/reverse.cpp" line="2" column="9" info="Local variable &apos;x&apos; declared without initialization here."/>
+            <symbol>x</symbol>
+        </error>
+    </errors>
+</results>

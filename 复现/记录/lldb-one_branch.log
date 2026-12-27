@@ -1,0 +1,104 @@
+(lldb) target create "$BUILD/cppcheck/cppcheck"
+Current executable set to '$BUILD/cppcheck/cppcheck' (arm64).
+(lldb) settings set -- target.run-args  "--std=c++17" "--enable=warning" "--quiet" "uninit_cases.cpp"
+(lldb) command source -s 0 '调试/one_branch.lldb'
+Executing commands in '$LAB/调试/one_branch.lldb'.
+(lldb) settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+(lldb) settings set stop-line-count-before 0
+(lldb) settings set stop-line-count-after 0
+(lldb) breakpoint set -f valueflow.cpp -l 6161 --one-shot true -c 'tok->mImpl->mLineNumber == 13'
+Breakpoint 1: where = cppcheck`valueFlowUninit(TokenList&, ErrorLogger&, Settings const&) + 396 at valueflow.cpp:6161:13, address = <addr>
+(lldb) run
+Process <pid> launched: '$BUILD/cppcheck/cppcheck' (arm64)
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 1
+       #0 valueFlowUninit  valueflow.cpp:6161
+Target 0: (cppcheck) stopped.
+(lldb) frame variable uninitValue.valueType uninitValue.valueKind
+(ValueFlow::Value::ValueType) uninitValue.valueType = UNINIT
+(ValueFlow::Value::ValueKind) uninitValue.valueKind = Known
+(lldb) breakpoint set -f forwardanalyzer.cpp -l 793 --one-shot true -c 'condTok->mImpl->mLineNumber == 14'
+Breakpoint 2: where = cppcheck`(anonymous namespace)::ForwardTraversal::updateRange(Token*, Token const*, int) + 4944 at forwardanalyzer.cpp:793:29, address = <addr>
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 2
+       #0 (anonymous namespace)::ForwardTraversal::updateRange  forwardanalyzer.cpp:793
+Target 0: (cppcheck) stopped.
+(lldb) frame variable thenBranch elseBranch
+(ForwardTraversal::Branch) thenBranch = {
+  endBlock = <addr>
+  action = (mFlag = 20)
+  check = false
+  escape = false
+  escapeUnknown = false
+  active = true
+}
+(ForwardTraversal::Branch) elseBranch = {
+  endBlock = nullptr
+  action = (mFlag = 0)
+  check = false
+  escape = false
+  escapeUnknown = false
+  active = false
+}
+(lldb) bt 12
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 2
+   * #0 (anonymous namespace)::ForwardTraversal::updateRange  forwardanalyzer.cpp:793
+     #1 valueFlowGenericForward  forwardanalyzer.cpp:942
+     #2 valueFlowForward  valueflow.cpp:1476
+     #3 valueFlowUninit  valueflow.cpp:6215
+     #4 ValueFlow::setValues(TokenList&, SymbolDatabase&, ErrorLogger&, Settings const&, TimerResultsIntf*)::$_33::operator()(TokenList&, SymbolDatabase&, ErrorLogger&, Settings const&, std::__1::set<Scope const*, std::__1::less<Scope const*>, std::__1::allocator<Scope const*>> const&) const  valueflow.cpp:7541
+     #5 ValueFlowPassAdaptor<ValueFlow::setValues(TokenList&, SymbolDatabase&, ErrorLogger&, Settings const&, TimerResultsIntf*)::$_33>::run  valueflow.cpp:7449
+     #6 ValueFlowPassRunner::run  valueflow.cpp:7377
+  ﹍ #7 ValueFlowPassRunner::run(std::initializer_list<ValuePtr<ValueFlowPass>>) const::'lambda'(ValuePtr<ValueFlowPass> const&)::operator()(ValuePtr<ValueFlowPass> const&) const  valueflow.cpp:7344
+  ﹉ #10 std::__1::any_of[abi:nqe220106]<ValuePtr<ValueFlowPass> const*, ValueFlowPassRunner::run(std::initializer_list<ValuePtr<ValueFlowPass>>) const::'lambda'(ValuePtr<ValueFlowPass> const&)>  any_of.h:37
+     #11 ValueFlowPassRunner::run  valueflow.cpp:7343
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1691 --one-shot true -c 'tok->mImpl->mLineNumber == 17'
+Breakpoint 3: where = cppcheck`CheckUninitVar::valueFlowUninit() + 2804 at checkuninitvar.cpp:1691:32, address = <addr>
+(lldb) continue
+uninit_cases.cpp:3:12: error: Uninitialized variable: x [uninitvar]
+    return x;  // 声明后直接读取。
+           ^
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 3
+       #0 CheckUninitVar::valueFlowUninit  checkuninitvar.cpp:1691
+Target 0: (cppcheck) stopped.
+(lldb) frame variable usage
+(const ExprUsage) usage = None
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1589 --one-shot true -c 'tok->mImpl->mLineNumber == 17'
+Breakpoint 4: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, ValueFlow::Value const&) + 344 at checkuninitvar.cpp:1589:9, address = <addr>
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 4
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1589
+Target 0: (cppcheck) stopped.
+(lldb) frame variable v.valueType v.valueKind v.errorPath severity
+(ValueFlow::Value::ValueType) v.valueType = UNINIT
+(ValueFlow::Value::ValueKind) v.valueKind = Possible
+(ErrorPath) v.errorPath = size=1 {
+  [0] = {
+    first = <addr>
+    second = "Assuming condition is false"
+  }
+}
+(Severity) severity = warning
+(lldb) bt 3
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 4
+   * #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1589
+     #1 CheckUninitVar::valueFlowUninit  checkuninitvar.cpp:1691
+     #2 CheckUninitVar::runChecks  checkuninitvar.cpp:1807
+(lldb) continue
+uninit_cases.cpp:17:12: warning: Uninitialized variable: x [uninitvar]
+    return x;  // flag 为 false 时，x 未初始化。
+           ^
+uninit_cases.cpp:14:9: note: Assuming condition is false
+    if (flag) {
+        ^
+uninit_cases.cpp:17:12: note: Uninitialized variable: x
+    return x;  // flag 为 false 时，x 未初始化。
+           ^
+Process <pid> resuming
+Process <pid> exited with status = 0 (<addr>)

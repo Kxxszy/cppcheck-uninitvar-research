@@ -1,0 +1,19 @@
+diff --git a/lib/checkuninitvar.cpp b/lib/checkuninitvar.cpp
+index 2c01613..c595272 100644
+--- a/lib/checkuninitvar.cpp
++++ b/lib/checkuninitvar.cpp
+@@ -1583,6 +1583,14 @@ void CheckUninitVar::uninitvarError(const Token* tok, const ValueFlow::Value& v)
+         ltok = tok->astParent();
+     const std::string& varname = ltok ? ltok->expressionString() : "x";
+     ErrorPath errorPath = v.errorPath;
++    // Show the origin only when this possible read and the declaration refer to the same local.
++    const Variable* var = tok ? tok->variable() : nullptr;
++    const Token* decl = v.tokvalue;
++    if (v.isPossible() && v.subexpressions.empty() && var && var->isLocal() && !var->isInit() &&
++        decl && decl != tok && decl == var->nameToken() &&
++        std::none_of(errorPath.begin(), errorPath.end(), [decl](const ErrorPathItem& e) { return e.first == decl; })) {
++        errorPath.emplace_front(decl, "Local variable '" + decl->str() + "' declared without initialization here.");
++    }
+     errorPath.emplace_back(tok, "");
+     auto severity = v.isKnown() ? Severity::error : Severity::warning;
+     auto certainty = v.isInconclusive() ? Certainty::inconclusive : Certainty::normal;

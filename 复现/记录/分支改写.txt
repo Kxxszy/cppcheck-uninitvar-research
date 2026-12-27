@@ -1,0 +1,12 @@
+a b   nested flat guard ret fixed
+0 0    2 2 2 2 2
+0 1    2 2 2 2 2
+1 0    -1 -1 -1 -1 0
+1 1    1 1 1 1 1
+PASS  20 initialized observations (-1 means no branch assignment)
+nested legacyUninitvar error {1,2} [9] -> [9]
+flat legacyUninitvar error {2,1} [8] -> [8]
+guard uninitvar warning {symbolic=(a?1:2),1,2,Uninit} [4, 7] -> [3, 4, 7]
+ret uninitvar warning {1,Uninit} [6, 8] -> [5, 6, 8]
+fixed - - {1,0,2} [] -> []
+PASS  5 sources x 2 builds, independent of the 8-case regression

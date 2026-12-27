@@ -1,0 +1,38 @@
+name: Cppcheck regression
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CXX: clang++
+      JOBS: '4'
+    defaults:
+      run:
+        working-directory: 复现
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test diagnostic, value flow and debugger checks
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify seven recorded macOS LLDB sessions
+        run: python3 调试/check_trace.py 记录
+      - name: Rebuild Cppcheck 2.18.0 and verify both versions
+        run: bash scripts/ci.sh

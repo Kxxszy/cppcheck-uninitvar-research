@@ -1,0 +1,13 @@
+settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+settings set stop-line-count-before 0
+settings set stop-line-count-after 0
+breakpoint set -f checkuninitvar.cpp -l 1589
+breakpoint set -f checkuninitvar.cpp -l 1594
+breakpoint set -f checkuninitvar.cpp -l 1597
+run
+frame variable v.valueKind errorPath
+continue
+frame variable errorPath
+continue
+frame variable errorPath
+continue

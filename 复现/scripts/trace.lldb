@@ -1,0 +1,19 @@
+settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+settings set thread-format "thread #${thread.index}: ${thread.stop-reason}\n"
+settings set stop-line-count-before 1
+settings set stop-line-count-after 1
+breakpoint set -f valueflow.cpp -l 6161 --one-shot true
+breakpoint set -f checkuninitvar.cpp -l 1691
+breakpoint set -f checkuninitvar.cpp -l 1589
+run
+frame variable uninitValue.valueType uninitValue.valueKind
+p tok->linenr()
+continue
+frame variable usage
+p tok->linenr()
+continue
+frame variable varname v.valueType v.valueKind severity
+p v.tokvalue->linenr()
+p tok->linenr()
+bt 3
+continue

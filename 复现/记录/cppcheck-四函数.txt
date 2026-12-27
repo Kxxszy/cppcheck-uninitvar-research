@@ -1,0 +1,44 @@
+
+
+##Value flow
+File uninit_cases.cpp
+Line 3
+  x always Uninit
+Line 8
+  = always 10
+  10 always 10
+Line 9
+  x always 10
+Line 12
+  flag always {!<=-1,!>=2}
+Line 14
+  flag always {!<=-1,!>=2}
+Line 15
+  = always 10
+  10 always 10
+Line 17
+  x possible {10,Uninit}
+Line 20
+  flag always {!<=-1,!>=2}
+Line 22
+  flag always {!<=-1,!>=2}
+Line 23
+  = always 10
+  10 always 10
+Line 25
+  = always 20
+  20 always 20
+Line 27
+  x possible {10,20}
+uninit_cases.cpp:3:12: error: Uninitialized variable: x [uninitvar]
+    return x;  // 声明后直接读取。
+           ^
+uninit_cases.cpp:17:12: warning: Uninitialized variable: x [uninitvar]
+    return x;  // flag 为 false 时，x 未初始化。
+           ^
+uninit_cases.cpp:14:9: note: Assuming condition is false
+    if (flag) {
+        ^
+uninit_cases.cpp:17:12: note: Uninitialized variable: x
+    return x;  // flag 为 false 时，x 未初始化。
+           ^

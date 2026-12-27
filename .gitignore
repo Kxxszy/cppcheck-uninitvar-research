@@ -1,0 +1,35 @@
+# Local filesystem and editors
+.DS_Store
+._*
+Thumbs.db
+~$*
+.~lock.*
+.idea/
+.vscode/
+# Local environments and build outputs
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+/本地生成/
+/cppcheck-C.*/
+/build/
+*.o
+*.dSYM/
+
+# Publish only the report prepared for this repository.
+*.bundle
+*.zip
+*.docx
+!/报告/Cppcheck-未初始化变量检测.docx
+/终审版/
+/含截图版/
+/整合版/
+/调试复现/
+/研究资料/
+/文档生成/
+/本地归档/
+/工作资料/
+/提交材料/
+/小组分工.txt

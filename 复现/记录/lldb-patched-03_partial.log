@@ -1,0 +1,81 @@
+(lldb) target create "$BUILD/patched/cppcheck"
+Current executable set to '$BUILD/patched/cppcheck' (arm64).
+(lldb) settings set -- target.run-args  "--std=c++17" "--enable=warning" "--quiet" "cases/03_partial.cpp"
+(lldb) command source -s 0 '调试/path-length.lldb'
+Executing commands in '$LAB/调试/path-length.lldb'.
+(lldb) settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+(lldb) settings set stop-line-count-before 0
+(lldb) settings set stop-line-count-after 0
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1589
+Breakpoint 1: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, ValueFlow::Value const&) + 320 at checkuninitvar.cpp:1589:9, address = <addr>
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1594
+Breakpoint 2: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, ValueFlow::Value const&) + 852 at checkuninitvar.cpp:1594:15, address = <addr>
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1597
+Breakpoint 3: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, ValueFlow::Value const&) + 948 at checkuninitvar.cpp:1597:9, address = <addr>
+(lldb) run
+Process <pid> launched: '$BUILD/patched/cppcheck' (arm64)
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1589
+Target 0: (cppcheck) stopped.
+(lldb) frame variable v.valueKind errorPath
+(ValueFlow::Value::ValueKind) v.valueKind = Possible
+(ErrorPath) errorPath = size=1 {
+  [0] = {
+    first = <addr>
+    second = "Assuming condition is false"
+  }
+}
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1594
+Target 0: (cppcheck) stopped.
+(lldb) frame variable errorPath
+(ErrorPath) errorPath = size=2 {
+  [0] = {
+    first = <addr>
+    second = "Local variable 'x' declared without initialization here."
+  }
+  [1] = {
+    first = <addr>
+    second = "Assuming condition is false"
+  }
+}
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 3.1
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1597
+Target 0: (cppcheck) stopped.
+(lldb) frame variable errorPath
+(ErrorPath) errorPath = size=3 {
+  [0] = {
+    first = <addr>
+    second = "Local variable 'x' declared without initialization here."
+  }
+  [1] = {
+    first = <addr>
+    second = "Assuming condition is false"
+  }
+  [2] = {
+    first = <addr>
+    second = ""
+  }
+}
+(lldb) continue
+cases/03_partial.cpp:6:12: warning: Uninitialized variable: x [uninitvar]
+    return x;  // flag 为假时，x 仍未初始化。
+           ^
+cases/03_partial.cpp:2:9: note: Local variable 'x' declared without initialization here.
+    int x;
+        ^
+cases/03_partial.cpp:3:9: note: Assuming condition is false
+    if (flag) {
+        ^
+cases/03_partial.cpp:6:12: note: Uninitialized variable: x
+    return x;  // flag 为假时，x 仍未初始化。
+           ^
+Process <pid> resuming
+Process <pid> exited with status = 0 (<addr>)

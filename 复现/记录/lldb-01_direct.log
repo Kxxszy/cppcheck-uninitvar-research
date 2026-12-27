@@ -1,0 +1,74 @@
+(lldb) target create "$BUILD/cppcheck/cppcheck"
+Current executable set to '$BUILD/cppcheck/cppcheck' (arm64).
+(lldb) settings set -- target.run-args  "--std=c++17" "--enable=warning" "--quiet" "cases/01_direct.cpp"
+(lldb) command source -s 0 'scripts/trace.lldb'
+Executing commands in '$LAB/scripts/trace.lldb'.
+(lldb) settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+(lldb) settings set thread-format "thread #${thread.index}: ${thread.stop-reason}\n"
+(lldb) settings set stop-line-count-before 1
+(lldb) settings set stop-line-count-after 1
+(lldb) breakpoint set -f valueflow.cpp -l 6161 --one-shot true
+Breakpoint 1: where = cppcheck`valueFlowUninit(TokenList&, ErrorLogger&, Settings const&) + 396 at valueflow.cpp:6161:13, address = <addr>
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1691
+Breakpoint 2: where = cppcheck`CheckUninitVar::valueFlowUninit() + 2804 at checkuninitvar.cpp:1691:32, address = <addr>
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1589
+Breakpoint 3: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, ValueFlow::Value const&) + 344 at checkuninitvar.cpp:1589:9, address = <addr>
+(lldb) run
+Process <pid> launched: '$BUILD/cppcheck/cppcheck' (arm64)
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = one-shot breakpoint 1
+       #0 valueFlowUninit  valueflow.cpp:6161
+   6160	        uninitValue.tokvalue = tok;
+-> 6161	        if (var->isArray())
+    	            ^
+   6162	            uninitValue.indirect = var->dimensions().size();
+Target 0: (cppcheck) stopped.
+(lldb) frame variable uninitValue.valueType uninitValue.valueKind
+(ValueFlow::Value::ValueType) uninitValue.valueType = UNINIT
+(ValueFlow::Value::ValueKind) uninitValue.valueKind = Known
+(lldb) p tok->linenr()
+(int) 2
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 2.1
+       #0 CheckUninitVar::valueFlowUninit  checkuninitvar.cpp:1691
+   1690	                }
+-> 1691	                uninitvarError(tok, *v);
+    	                               ^
+   1692	                ids.insert(tok->exprId());
+Target 0: (cppcheck) stopped.
+(lldb) frame variable usage
+(const ExprUsage) usage = None
+(lldb) p tok->linenr()
+(int) 3
+(lldb) continue
+Process <pid> resuming
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 3.1
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1589
+   1588	    auto certainty = v.isInconclusive() ? Certainty::inconclusive : Certainty::normal;
+-> 1589	    if (v.subexpressions.empty()) {
+    	        ^
+   1590	        reportError(std::move(errorPath),
+Target 0: (cppcheck) stopped.
+(lldb) frame variable varname v.valueType v.valueKind severity
+(const std::string &) varname = <addr> "x"
+(ValueFlow::Value::ValueType) v.valueType = UNINIT
+(ValueFlow::Value::ValueKind) v.valueKind = Known
+(Severity) severity = error
+(lldb) p v.tokvalue->linenr()
+(int) 2
+(lldb) p tok->linenr()
+(int) 3
+(lldb) bt 3
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 3.1
+   * #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1589
+     #1 CheckUninitVar::valueFlowUninit  checkuninitvar.cpp:1691
+     #2 CheckUninitVar::runChecks  checkuninitvar.cpp:1807
+(lldb) continue
+cases/01_direct.cpp:3:12: error: Uninitialized variable: x [uninitvar]
+    return x;  // 读取前没有给 x 赋值。
+           ^
+Process <pid> resuming
+Process <pid> exited with status = 0 (<addr>)

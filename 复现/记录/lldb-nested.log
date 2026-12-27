@@ -1,0 +1,39 @@
+(lldb) target create "$BUILD/cppcheck/cppcheck"
+Current executable set to '$BUILD/cppcheck/cppcheck' (arm64).
+(lldb) settings set -- target.run-args  "--std=c++17" "--enable=warning" "--quiet" "cases/extra/nested.cpp"
+(lldb) command source -s 0 '调试/nested.lldb'
+Executing commands in '$LAB/调试/nested.lldb'.
+(lldb) settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+(lldb) settings set thread-format "thread #${thread.index}: ${thread.stop-reason}\n"
+(lldb) settings set stop-line-count-before 1
+(lldb) settings set stop-line-count-after 1
+(lldb) breakpoint set -f checkuninitvar.cpp -l 1567
+Breakpoint 1: where = cppcheck`CheckUninitVar::uninitvarError(Token const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::list<std::__1::pair<Token const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::pair<Token const*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>>) + 84 at checkuninitvar.cpp:1567:17, address = <addr>
+(lldb) run
+Process <pid> launched: '$BUILD/cppcheck/cppcheck' (arm64)
+Process <pid> stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+       #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1567
+   1566	    errorPath.emplace_back(tok, "");
+-> 1567	    reportError(std::move(errorPath),
+    	                ^
+   1568	                Severity::error,
+Target 0: (cppcheck) stopped.
+(lldb) p tok->linenr()
+(int) 9
+(lldb) bt 9
+* thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+   * #0 CheckUninitVar::uninitvarError  checkuninitvar.cpp:1567
+     #1 CheckUninitVar::uninitvarError  checkuninitvar.h:110
+     #2 CheckUninitVar::uninitvarError  checkuninitvar.h:116
+     #3 CheckUninitVar::checkScopeForVariable  checkuninitvar.cpp:737
+     #4 CheckUninitVar::checkScope  checkuninitvar.cpp:206
+     #5 CheckUninitVar::check  checkuninitvar.cpp:129
+     #6 CheckUninitVar::runChecks  checkuninitvar.cpp:1808
+  ﹍ #7 CppCheck::checkNormalTokens(Tokenizer const&, AnalyzerInformation*, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&)::$_0::operator()() const  cppcheck.cpp:1373
+(lldb) continue
+cases/extra/nested.cpp:9:12: error: Uninitialized variable: x [legacyUninitvar]
+    return x;
+           ^
+Process <pid> resuming
+Process <pid> exited with status = 0 (<addr>)

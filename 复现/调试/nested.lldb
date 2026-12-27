@@ -1,0 +1,9 @@
+settings set frame-format "#${frame.index} ${function.name-without-args}  ${line.file.basename}:${line.number}\n"
+settings set thread-format "thread #${thread.index}: ${thread.stop-reason}\n"
+settings set stop-line-count-before 1
+settings set stop-line-count-after 1
+breakpoint set -f checkuninitvar.cpp -l 1567
+run
+p tok->linenr()
+bt 9
+continue
